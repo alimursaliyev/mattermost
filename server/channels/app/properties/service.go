@@ -7,6 +7,7 @@ import (
 	"errors"
 	"sync"
 
+	"github.com/mattermost/mattermost/server/public/shared/mlog"
 	"github.com/mattermost/mattermost/server/v8/channels/store"
 )
 
@@ -14,6 +15,7 @@ type PropertyService struct {
 	groupStore store.PropertyGroupStore
 	fieldStore store.PropertyFieldStore
 	valueStore store.PropertyValueStore
+	logger     *mlog.Logger
 	groupCache sync.Map // name -> *model.PropertyGroup
 }
 
@@ -21,6 +23,7 @@ type ServiceConfig struct {
 	PropertyGroupStore store.PropertyGroupStore
 	PropertyFieldStore store.PropertyFieldStore
 	PropertyValueStore store.PropertyValueStore
+	Logger             *mlog.Logger
 }
 
 func New(c ServiceConfig) (*PropertyService, error) {
@@ -28,10 +31,20 @@ func New(c ServiceConfig) (*PropertyService, error) {
 		return nil, err
 	}
 
+	logger := c.Logger
+	if logger == nil {
+		var logErr error
+		logger, logErr = mlog.NewLogger()
+		if logErr != nil {
+			return nil, logErr
+		}
+	}
+
 	return &PropertyService{
 		groupStore: c.PropertyGroupStore,
 		fieldStore: c.PropertyFieldStore,
 		valueStore: c.PropertyValueStore,
+		logger:     logger,
 	}, nil
 }
 
