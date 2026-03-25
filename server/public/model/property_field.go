@@ -185,8 +185,7 @@ func (pf *PropertyField) IsValid() error {
 
 	// PSAv2 properties (with ObjectType) must have TargetType as system, team, or channel (cannot be empty)
 	// PSAv1 properties (without ObjectType) can have any string as TargetType
-	// Template fields skip TargetType validation since they are definition-only and never hold values
-	if !pf.IsPSAv1() && pf.ObjectType != PropertyFieldObjectTypeTemplate && !IsValidPSAv2PropertyFieldTargetType(pf.TargetType) {
+	if !pf.IsPSAv1() && !IsValidPSAv2PropertyFieldTargetType(pf.TargetType) {
 		return NewAppError("PropertyField.IsValid", "model.property_field.is_valid.app_error", map[string]any{"FieldName": "target_type", "Reason": "unknown value"}, "id="+pf.ID, http.StatusBadRequest)
 	}
 
