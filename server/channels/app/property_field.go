@@ -156,6 +156,10 @@ func (a *App) DeletePropertyField(groupID, id string, bypassProtectedCheck bool)
 	}
 
 	if err := a.Srv().propertyAccessService.propertyService.DeletePropertyField(groupID, id); err != nil {
+		var appErr *model.AppError
+		if errors.As(err, &appErr) {
+			return appErr
+		}
 		return model.NewAppError("DeletePropertyField", "app.property_field.delete.app_error", nil, "", http.StatusInternalServerError).Wrap(err)
 	}
 	return nil
