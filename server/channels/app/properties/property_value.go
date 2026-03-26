@@ -79,6 +79,9 @@ func (ps *PropertyService) UpdatePropertyValue(groupID string, value *model.Prop
 }
 
 func (ps *PropertyService) UpdatePropertyValues(groupID string, values []*model.PropertyValue) ([]*model.PropertyValue, error) {
+	if err := ps.rejectTemplateValues(values); err != nil {
+		return nil, err
+	}
 	return ps.valueStore.Update(groupID, values)
 }
 
