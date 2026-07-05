@@ -1,0 +1,32 @@
+name: Plugin Public Path Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/windows-plugin-public-path-probe
+    paths:
+      - .github/workflows/plugin-public-path-probe.yml
+      - tools/plugin-public-path-probe/**
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/plugin-public-path-probe/go.mod
+
+      - name: Run path probe
+        working-directory: tools/plugin-public-path-probe
+        run: go run .
